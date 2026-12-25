@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TruckersTR MP — Dünya Turu & Canlı Harita</title>
+  <style>
+    :root {
+      --bg: #051F26;
+      --bg-deep: #03151B;
+      --surface: #082B34;
+      --surface-2: #0C3843;
+      --border: #134D5B;
+      --accent: #0A5A63;
+      --accent-bright: #1CE0C3;
+      --cyan: #38BDF8;
+      --amber: #F59E0B;
+      --danger: #EF4444;
+      --success: #22C55E;
+      --text: #F8FAFC;
+      --muted: #94B0B8;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-deep);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .topbar-inner {
+      max-width: 1420px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #083C45;
+      border: 1.5px solid var(--accent-bright);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11px; color: var(--accent-bright); font-weight: 700; letter-spacing: 0.5px; }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mode-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .mode-select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+    .mode-select:focus { border-color: var(--accent-bright); }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #08333D;
+      border: 1px solid var(--accent-bright);
+      border-radius: 10px;
+      padding: 6px 11px;
+    }
+    .stat-pill-num { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .stat-pill-sub { font-size: 10px; color: var(--accent-bright); font-weight: 600; }
+
+    .tour-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #08343E;
+      border: 1px solid #186475;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #D7F9F4;
+      cursor: pointer;
+      width: fit-content;
+      margin: 0 auto;
+      max-width: 100%;
+      text-align: center;
+    }
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Desktop Nav Bar */
+    .nav-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #CBE3E8;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-tab.active {
+      background: var(--accent-bright);
+      color: var(--bg-deep);
+      border-color: var(--accent-bright);
+    }
+    .nav-tab.accent-outline:not(.active) {
+      border-color: var(--accent-bright);
+      color: var(--accent-bright);
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 12px 14px 86px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent-bright);
+      color: #032127;
+      border-color: var(--accent-bright);
+    }
+    .btn-teal {
+      background: var(--accent);
+      color: var(--text);
+      border-color: var(--accent-bright);
+    }
+    .btn-amber {
+      background: var(--amber);
+      color: #03151B;
+      border-color: var(--amber);
+    }
+    .btn-danger {
+      background: #7F1D1D;
+      color: #FECACA;
+      border-color: #EF4444;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
+
+    .input, .select {
+      width: 100%;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--accent-bright); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .card-title { margin: 0 0 4px; font-size: 15px; font-weight: 800; }
+    .card-sub { margin: 0; font-size: 12px; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-teal { background: rgba(28, 224, 195, 0.14); color: var(--accent-bright); border: 1px solid rgba(28, 224, 195, 0.35); }
+    .badge-amber { background: rgba(245, 158, 11, 0.16); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-green { background: rgba(34, 197, 94, 0.16); color: #86EFAC; border: 1px solid rgba(34, 197, 94, 0.35); }
+
+    /* Map Workspace */
+    .map-workspace {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 12px;
+      align-items: start;
+    }
+    .map-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .map-stage {
+      position: relative;
+      background: #021218;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      height: 540px;
+    }
+    #worldCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #worldCanvas:active { cursor: grabbing; }
+
+    .map-overlay-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+    .map-overlay-top > * { pointer-events: auto; }
+
+    .chip-group {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: rgba(3, 21, 27, 0.9);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 9px;
+    }
+    .chip {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent-bright); color: var(--bg-deep); }
+
+    .map-controls {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .map-ctrl-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(3, 21, 27, 0.92);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .map-legend {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(3, 21, 27, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: #CBE3E8;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* World Tour Details Card */
+    .tour-details-card {
+      background: var(--surface);
+      border: 1px solid #1A697B;
+      border-radius: 14px;
+      padding: 15px;
+    }
+    .tour-details-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .tour-route-chain {
+      font-size: 13px;
+      color: #E2F7F5;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+    .tour-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .metric-box {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .metric-label { font-size: 11px; color: var(--muted); }
+    .metric-val { font-size: 14px; font-weight: 800; margin-top: 3px; color: var(--text); }
+    .tour-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .tour-progress-bar {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-deep);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .tour-progress-fill {
+      height: 100%;
+      background: var(--accent-bright);
+      transition: width 0.25s linear;
+    }
+
+    /* Sidebar */
+    .sidebar { display: flex; flex-direction: column; gap: 12px; }
+    .side-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .side-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .side-tab.active { background: var(--accent-bright); color: var(--bg-deep); }
+    .side-panel { display: none; flex-direction: column; gap: 10px; }
+    .side-panel.active { display: flex; }
+
+    .driver-list {
+      max-height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .driver-item {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+    }
+    .driver-item.selected {
+      border-color: var(--accent-bright);
+      background: #0A3E4A;
+    }
+    .driver-name { font-size: 12.5px; font-weight: 700; }
+    .driver-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin: 10px 0;
+    }
+    .tel-box {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .tel-label { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .tel-val { font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+
+    .feed-list {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .feed-item {
+      font-size: 11.5px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      color: #CBE3E8;
+    }
+
+    .saved-route-item {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .saved-route-item.active-route { border-color: var(--accent-bright); background: #07333D; }
+
+    /* 3D Globe & 3D Truck Stage */
+    .stage-3d {
+      position: relative;
+      background: #021117;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      height: 520px;
+    }
+    #canvas3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    .hud-3d {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(3, 21, 27, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      max-width: 295px;
+    }
+    .mode-3d-switch {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 6px;
+      background: rgba(3, 21, 27, 0.9);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    /* Servers, Tables, Settings */
+    .server-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .server-card.traffic { border-color: var(--amber); background: #0B333C; }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-deep);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill { height: 100%; background: var(--accent-bright); border-radius: 999px; }
+    .progress-fill.amber { background: var(--amber); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 660px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+    th { background: var(--bg-deep); color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--accent-bright); }
+    .path-box {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      color: #CBE3E8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      word-break: break-all;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 12, 16, 0.84);
+      display: none;
+      pointer-events: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; pointer-events: auto; }
+    .modal-box {
+      width: 100%;
+      max-width: 450px;
+      background: var(--surface);
+      border: 1px solid var(--accent-bright);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    /* Mobile Bottom Navigation */
+    .mobile-bottom {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border);
+      z-index: 60;
+      padding: 6px 4px;
+      justify-content: space-around;
+    }
+    .mobile-bottom button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .mobile-bottom button.active { color: var(--accent-bright); background: #08333D; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent-bright);
+      color: var(--bg-deep);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1000px) {
+      .map-workspace { grid-template-columns: 1fr; }
+      .map-stage { height: 390px; }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .stage-3d { height: 380px; }
+      .mobile-bottom { display: flex; }
+      body.is-android-app .mobile-bottom { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand" data-tab="map">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9.5" stroke="#1CE0C3" stroke-width="1.6"/>
+              <ellipse cx="12" cy="12" rx="4.5" ry="9.5" stroke="#1CE0C3" stroke-width="1.3"/>
+              <line x1="2.8" y1="12" x2="21.2" y2="12" stroke="#1CE0C3" stroke-width="1.3"/>
+              <path d="M5 7.5H19M5 16.5H19" stroke="#1CE0C3" stroke-width="1.1"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title" id="brandMainTitle">TruckersTR MP — DÜNYA TURU</div>
+            <div class="brand-sub" id="brandSubTitle">CANLI DÜNYA HARİTASI</div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-teal btn-sm" id="authBtn" data-action="open-auth">Steam Giriş</button>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="mode-select-wrap">
+          <span class="mode-label">Oyun / Mod:</span>
+          <select id="modeSelect" class="mode-select" aria-label="Oyun Modu">
+            <option value="world">ETS 2 &amp; ATS — DÜNYA TURU</option>
+            <option value="ets2">Euro Truck Simulator 2 (Avrupa &amp; TR)</option>
+            <option value="ats">American Truck Simulator (ABD)</option>
+          </select>
+        </div>
+
+        <div class="stat-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="7" width="13" height="8" rx="1.5" stroke="#1CE0C3" stroke-width="1.8"/>
+            <path d="M15 9H19.5L22 12V15H15V9Z" stroke="#1CE0C3" stroke-width="1.8"/>
+            <circle cx="6.5" cy="17" r="2" fill="#1CE0C3"/>
+            <circle cx="18" cy="17" r="2" fill="#1CE0C3"/>
+          </svg>
+          <div>
+            <div class="stat-pill-num"><span id="globalActiveCount">14.820</span> Aktif Tır</div>
+            <div class="stat-pill-sub" id="globalScopeText">Dünya Genelinde</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tour-status-bar" data-action="focus-world-tour">
+        <span class="dot-live"></span>
+        <span id="tourBannerText">DÜNYAYI GEZ — Aktif Dünya Turu Seferi: 6 Kıta, 24 Şehir</span>
+      </div>
+
+      <nav class="nav-bar" aria-label="Ana Menü">
+        <button type="button" class="nav-tab active" data-tab="map">Dünya Turu &amp; Harita</button>
+        <button type="button" class="nav-tab accent-outline" data-action="open-3d-globe">3D Dünya Küresi</button>
+        <button type="button" class="nav-tab" data-tab="view3d">3D İzle</button>
+        <button type="button" class="nav-tab" data-tab="servers">Sunucular</button>
+        <button type="button" class="nav-tab" data-tab="convoys">Konvoylar</button>
+        <button type="button" class="nav-tab" data-tab="players">Oyuncular</button>
+        <button type="button" class="nav-tab accent-outline" data-tab="downloads">İndir</button>
+        <button type="button" class="nav-tab" data-tab="settings">Ayarlar</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. CANLI DÜNYA HARİTASI & DÜNYA TURU -->
+    <section id="view-map" class="view active">
+      <div class="map-workspace">
+        <div class="map-column">
+          <div class="map-stage">
+            <canvas id="worldCanvas"></canvas>
+
+            <div class="map-overlay-top">
+              <div class="chip-group" id="speedChips">
+                <button type="button" class="chip active" data-action="tour-speed" data-speed="1">1x</button>
+                <button type="button" class="chip" data-action="tour-speed" data-speed="4">4x</button>
+                <button type="button" class="chip" data-action="tour-speed" data-speed="12">12x Hızlı</button>
+              </div>
+              <div class="chip-group">
+                <span class="badge badge-teal" id="mapLiveStageBadge">İstanbul → Londra</span>
+              </div>
+            </div>
+
+            <div class="map-legend">
+              <span><b style="color:#1CE0C3;">━</b> Dünya Turu Rotası</span>
+              <span><b style="color:#F59E0B;">■</b> Tur Tırı</span>
+              <span><b style="color:#38BDF8;">●</b> 24 Küresel Şehir</span>
+            </div>
+
+            <div class="map-controls">
+              <button type="button" class="map-ctrl-btn" data-action="map-zoom-in" title="Yakınlaştır">+</button>
+              <button type="button" class="map-ctrl-btn" data-action="map-zoom-out" title="Uzaklaştır">−</button>
+              <button type="button" class="map-ctrl-btn" data-action="map-reset" title="Haritayı Sıfırla">↺</button>
+            </div>
+          </div>
+
+          <div class="tour-details-card">
+            <div class="tour-details-head">
+              <div>
+                <div style="font-size:12px;font-weight:800;color:var(--accent-bright);letter-spacing:0.6px;margin-bottom:4px;">DÜNYA TURU DETAYLARI:</div>
+                <div class="tour-route-chain" id="tourRouteChain">
+                  İstanbul → Londra → New York → Los Angeles → Tokyo → Sidney → Dubai → İstanbul
+                </div>
+              </div>
+              <span class="badge badge-amber" id="tourStateBadge">Seferde</span>
+            </div>
+
+            <div class="tour-progress-bar">
+              <div id="tourProgressFill" class="tour-progress-fill" style="width:38%;"></div>
+            </div>
+
+            <div class="tour-metrics">
+              <div class="metric-box">
+                <div class="metric-label">Toplam Mesafe</div>
+                <div class="metric-val" id="metricTotalKm">42.150 km</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Tamamlanan</div>
+                <div class="metric-val" id="metricDoneKm">16.400 km (%38)</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Aktif Konvoy</div>
+                <div class="metric-val" id="metricConvoyCount">1.420 Tır</div>
+              </div>
+            </div>
+
+            <div class="tour-actions">
+              <button type="button" class="btn btn-primary" id="btnToggleTour" data-action="toggle-world-tour">
+                ⏸ Dünyayı Gez (Duraklat)
+              </button>
+              <button type="button" class="btn" id="btnFollowTour" data-action="toggle-follow-tour">
+                ◎ Canlı Kamera Takip
+              </button>
+              <button type="button" class="btn btn-teal" data-action="open-3d-globe">
+                ◉ 3D Dünya Küresi
+              </button>
+              <button type="button" class="btn" data-action="open-new-route-modal">
+                + Yeni Dünya Rotası Ekle
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="sidebar">
+          <div class="side-switch">
+            <button type="button" class="side-tab active" data-action="switch-side" data-side="drivers">Kim Nerde?</button>
+            <button type="button" class="side-tab" data-action="switch-side" data-side="routes">Dünya Rotaları</button>
+          </div>
+
+          <div id="sidePanel-drivers" class="side-panel active">
+            <div class="card">
+              <h3 class="card-title">Dünya Genelinde Sürücü Ara</h3>
+              <input id="driverSearchInput" class="input" type="text" placeholder="Sürücü, VTC veya şehir ara..." />
+              <div id="mapDriverList" class="driver-list"></div>
+            </div>
+
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <h3 class="card-title" id="selName" style="margin:0;">[TR] Kaptan_TR</h3>
+                  <div class="card-sub" id="selSub">Dünya Turunda · Scania S730</div>
+                </div>
+                <span class="badge badge-teal" id="selContinentBadge">Avrupa</span>
+              </div>
+
+              <div class="telemetry-grid">
+                <div class="tel-box">
+                  <div class="tel-label">Aktif Etap</div>
+                  <div class="tel-val" id="selLeg">İstanbul → Londra</div>
+                </div>
+                <div class="tel-box">
+                  <div class="tel-label">Hız / Ping</div>
+                  <div class="tel-val" id="selSpeed">92 km/s · 34 ms</div>
+                </div>
+                <div class="tel-box">
+                  <div class="tel-label">Çekici</div>
+                  <div class="tel-val" id="selTruck">Scania S730</div>
+                </div>
+                <div class="tel-box">
+                  <div class="tel-label">Yük</div>
+                  <div class="tel-val" id="selCargo">Dünya Turu Özel</div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-action="focus-selected-driver">Haritada Odakla</button>
+                <button type="button" class="btn btn-teal btn-sm" style="flex:1;" data-action="watch-selected-3d">3D İzle →</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title" style="font-size:14px;">Canlı Dünya Geçiş Akışı</h3>
+              <div id="liveFeedList" class="feed-list"></div>
+            </div>
+          </div>
+
+          <div id="sidePanel-routes" class="side-panel">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div>
+                  <h3 class="card-title" style="margin:0;">Kayıtlı Dünya Rotaları</h3>
+                  <div class="card-sub">Tek tıkla aktif tur rotası yap</div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" data-action="open-new-route-modal">+ Ekle</button>
+              </div>
+              <div id="savedRoutesList" style="display:flex;flex-direction:column;gap:8px;max-height:460px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. 3D İZLE (3D DÜNYA KÜRESİ + 3D TIR KAMERASI) -->
+    <section id="view-view3d" class="view">
+      <div class="stage-3d">
+        <canvas id="canvas3d"></canvas>
+
+        <div class="hud-3d">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            <span class="badge badge-teal" id="hud3dModeBadge">3D Dünya Küresi</span>
+            <span class="badge badge-amber" id="hud3dSpeed">92 km/s</span>
+          </div>
+          <div style="font-size:15px;font-weight:800;" id="hud3dTitle">[TR] Kaptan_TR — Dünya Turu</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="hud3dSub">6 Kıta · 24 Şehir · 42.150 km</div>
+          <div style="font-size:11px;color:#CBE3E8;margin-top:4px;">Sürükleyip 360° döndür</div>
+        </div>
+
+        <div class="mode-3d-switch">
+          <button type="button" class="chip active" id="btn3dModeGlobe" data-action="set-3d-mode" data-mode="globe">3D Küre</button>
+          <button type="button" class="chip" id="btn3dModeTruck" data-action="set-3d-mode" data-mode="truck">3D Tır Kamerası</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div id="globeControlsBar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnGlobeAuto" data-action="toggle-globe-spin">Otomatik Dönüş: Açık</button>
+            <button type="button" class="btn btn-teal btn-sm" data-action="globe-focus-tour">Tur Tırına Odaklan</button>
+            <button type="button" class="btn btn-sm" data-action="globe-focus-tr">Türkiye / İstanbul</button>
+            <button type="button" class="btn btn-sm" data-action="globe-zoom-in">Yaklaş +</button>
+            <button type="button" class="btn btn-sm" data-action="globe-zoom-out">Uzaklaş −</button>
+          </div>
+          <button type="button" class="btn btn-sm" data-tab="map">← 2D Haritaya Dön</button>
+        </div>
+
+        <div id="truckControlsBar" style="display:none;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary" data-action="cam3d" data-cam="follow">Takip</button>
+            <button type="button" class="btn btn-sm" data-action="cam3d" data-cam="orbit">Serbest 360°</button>
+            <button type="button" class="btn btn-sm" data-action="cam3d" data-cam="bumper">Ön Tampon</button>
+            <button type="button" class="btn btn-sm" data-action="tod3d" data-tod="night">Gece</button>
+            <button type="button" class="btn btn-sm" data-action="tod3d" data-tod="sunset">Gün Batımı</button>
+            <button type="button" class="btn btn-sm" data-action="tod3d" data-tod="day">Gündüz</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-teal" id="btnLights3d" data-action="toggle-lights">Farlar: Açık</button>
+            <button type="button" class="btn btn-sm btn-amber" id="btnBeacon3d" data-action="toggle-beacon">Tepe Lambası</button>
+            <button type="button" class="btn btn-sm" id="btnRain3d" data-action="toggle-rain">Yağmur: Kapalı</button>
+            <button type="button" class="btn btn-sm" data-action="next-driver-3d">Sonraki Tır ↻</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SUNUCULAR -->
+    <section id="view-servers" class="view">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;font-size:20px;">Küresel &amp; Bölgesel Sunucular</h2>
+          <p class="card-sub">Dünya Turu, ETS 2 Avrupa/TR ve ATS Amerika canlı sunucu durumları</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-tab="map">Canlı Haritaya Dön</button>
+      </div>
+      <div id="serverCardsGrid" class="grid-2"></div>
+    </section>
+
+    <!-- 4. KONVOYLAR -->
+    <section id="view-convoys" class="view">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;font-size:20px;">Dünya Turu &amp; Topluluk Konvoyları</h2>
+          <p class="card-sub">Kıtalararası konvoylara katıl, haritada rotayı aç veya yeni konvoy duyur</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-action="open-convoy-modal">+ Yeni Konvoy Ekle</button>
+      </div>
+      <div id="convoyGrid" class="grid-3"></div>
+    </section>
+
+    <!-- 5. OYUNCULAR -->
+    <section id="view-players" class="view">
+      <div class="card" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0;font-size:19px;">Dünya Genelinde Aktif Oyuncular</h2>
+            <p class="card-sub" id="playersSubtitle">Tüm kıtalardaki canlı sürücüler</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="playerContinentSelect" class="select" style="width:auto;min-width:165px;">
+              <option value="all">Tüm Kıtalar</option>
+              <option value="Avrupa">Avrupa &amp; TR</option>
+              <option value="Asya">Asya</option>
+              <option value="Kuzey Amerika">Kuzey Amerika</option>
+              <option value="Güney Amerika">Güney Amerika</option>
+              <option value="Afrika">Afrika</option>
+              <option value="Okyanusya">Okyanusya</option>
+            </select>
+            <input id="playerTableSearch" class="input" style="width:210px;" type="text" placeholder="Sürücü veya şehir ara..." />
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Sürücü / VTC</th>
+              <th>Kıta</th>
+              <th>Anlık Güzergah</th>
+              <th>Hız / Ping</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="playersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. İNDİRME MERKEZİ -->
+    <section id="view-downloads" class="view">
+      <div class="card" style="margin-bottom:12px;border-color:var(--accent-bright);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0;font-size:20px;">TruckersTR MP İndirme Merkezi</h2>
+            <p class="card-sub">Windows Launcher (.exe) ve Android Uygulaması (.apk)</p>
+          </div>
+          <span class="badge badge-teal" id="downloadAuthBadge">Steam Doğrulama: Bekleniyor</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 class="card-title">Windows Launcher (.exe)</h3>
+            <span class="badge badge-teal">v1.1.0 · 64-bit</span>
+          </div>
+          <p class="card-sub" style="margin-bottom:12px;">ETS 2 ve ATS kurulumlarını otomatik bulur, seçilen sunucuya tek tıkla bağlanır.</p>
+          <div class="path-box" style="margin-bottom:12px;">SHA-256: 9c4e7a2b...truckerstr-world-win-v110</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" data-action="download-file" data-platform="windows">Windows (.exe) İndir</button>
+            <button type="button" class="btn" data-action="copy-sha" data-platform="windows">SHA-256 Kopyala</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 class="card-title">Android Uygulaması (.apk)</h3>
+            <span class="badge badge-green">v1.1.0 · Android 7+</span>
+          </div>
+          <p class="card-sub" style="margin-bottom:12px;">Canlı Dünya Turu haritası, 3D Dünya Küresi ve konvoy bildirimleriyle tam ekran çalışır.</p>
+          <div class="path-box" style="margin-bottom:12px;">SHA-256: 7f2d1b8e...truckerstr-world-apk-v110</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" data-action="download-file" data-platform="android">Android (.apk) İndir</button>
+            <button type="button" class="btn btn-teal" data-action="open-qr">QR ile İndir</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <h3 class="card-title">Doğrudan İndirme Linkleri</h3>
+        <div class="grid-3" style="margin-top:10px;">
+          <input id="cfgWinUrl" class="input" type="url" placeholder="https://.../TruckersTR-Launcher.exe" />
+          <input id="cfgApkUrl" class="input" type="url" placeholder="https://.../TruckersTR-MP.apk" />
+          <button type="button" class="btn btn-primary" data-action="save-download-urls">Linkleri Kaydet</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. AYARLAR -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:19px;">Platform &amp; Tur Ayarları</h2>
+        <div class="setting-row">
+          <div><strong>Sürücü Adı</strong><div class="card-sub">Haritada ve konvoy listesinde görünen adın</div></div>
+          <input id="setUsername" class="input" style="width:210px;" type="text" value="Kaptan_TR" />
+        </div>
+        <div class="setting-row">
+          <div><strong>VTC / Ekip Etiketi</strong><div class="card-sub">İsminin yanında görünen klan etiketi</div></div>
+          <input id="setVtc" class="input" style="width:210px;" type="text" value="TR" />
+        </div>
+        <div class="setting-row">
+          <div><strong>Ekranı Açık Tut (Android)</strong><div class="card-sub">Dünya Turunu izlerken ekran kapanmaz</div></div>
+          <input type="checkbox" id="setKeepScreen" />
+        </div>
+        <div class="setting-row">
+          <div><strong>Dokunsal Titreşim</strong><div class="card-sub">Rota ve konvoy işlemlerinde hafif bildirim</div></div>
+          <input type="checkbox" id="setVibrate" checked />
+        </div>
+        <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+          <button type="button" class="btn btn-primary" data-action="save-settings">Ayarları Kaydet</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <div class="mobile-bottom" id="mobileBottomNav">
+    <button type="button" data-action="mobile-harita">Harita</button>
+    <button type="button" class="active" data-tab="map">Dünya Turu</button>
+    <button type="button" data-tab="view3d">3D İzle</button>
+    <button type="button" data-tab="servers">Sunucular</button>
+    <button type="button" data-tab="convoys">Konvoylar</button>
+    <button type="button" data-tab="settings">Ayarlar</button>
+  </div>
+
+  <!-- MODAL 1: Yeni Dünya Rotası Ekle -->
+  <div id="modalNewRoute" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="card-title" style="margin:0;">+ Yeni Dünya Rotası Ekle</h3>
+        <button type="button" class="btn btn-sm" data-action="close-modals">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <label class="tel-label">Rota Adı</label>
+          <input id="nrName" class="input" type="text" placeholder="ör. İpek Yolu &amp; Pasifik Turu" />
+        </div>
+        <div>
+          <label class="tel-label">Başlangıç Şehri (1)</label>
+          <select id="nrStart" class="select"></select>
+        </div>
+        <div>
+          <label class="tel-label">Ara Durak 1 (İsteğe Bağlı)</label>
+          <select id="nrVia1" class="select"></select>
+        </div>
+        <div>
+          <label class="tel-label">Ara Durak 2 (İsteğe Bağlı)</label>
+          <select id="nrVia2" class="select"></select>
+        </div>
+        <div>
+          <label class="tel-label">Varış Şehri (Son)</label>
+          <select id="nrEnd" class="select"></select>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#CBE3E8;">
+          <input type="checkbox" id="nrLoop" checked style="accent-color:var(--accent-bright);" />
+          Döngüsel tur yap (varıştan başlangıca geri dönsün)
+        </label>
+        <button type="button" class="btn btn-primary" data-action="save-new-world-route">Kaydet ve Turu Başlat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Steam Giriş -->
+  <div id="modalAuth" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="card-title" style="margin:0;">TruckersTR MP Oturum</h3>
+        <button type="button" class="btn btn-sm" data-action="close-modals">✕</button>
+      </div>
+      <p class="card-sub" style="margin-bottom:10px;">Sürücü profilini bağla ve Dünya Turu istatistiklerini kaydet.</p>
+      <input id="authNickInput" class="input" type="text" value="Kaptan_TR" style="margin-bottom:10px;" />
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn btn-primary" data-action="do-steam-demo">Steam Doğrulamalı Demo Giriş</button>
+        <button type="button" class="btn btn-danger" id="btnLogout" data-action="do-logout" style="display:none;">Çıkış Yap</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Yeni Konvoy -->
+  <div id="modalConvoy" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="card-title" style="margin:0;">Yeni Konvoy Duyur</h3>
+        <button type="button" class="btn btn-sm" data-action="close-modals">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="convTitle" class="input" type="text" placeholder="Konvoy Adı (ör. İstanbul → Tokyo Gece Seferi)" />
+        <input id="convRoute" class="input" type="text" placeholder="Güzergah (ör. İstanbul → Dubai → Pekin → Tokyo)" />
+        <input id="convTime" class="input" type="text" placeholder="Saat (ör. Bu Akşam 21:30)" />
+        <select id="convServer" class="select">
+          <option value="Dünya Turu Global 1">Dünya Turu Global 1</option>
+          <option value="TR Sunucu 1 (Simülasyon)">TR Sunucu 1 (Simülasyon)</option>
+          <option value="Trafik Sunucusu (AI)">Trafik Sunucusu (AI)</option>
+        </select>
+        <button type="button" class="btn btn-primary" data-action="create-convoy">Konvoyu Yayınla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: QR Kod -->
+  <div id="modalQR" class="modal-backdrop">
+    <div class="modal-box" style="text-align:center;">
+      <div class="modal-head">
+        <h3 class="card-title" style="margin:0;">Android APK QR Kod</h3>
+        <button type="button" class="btn btn-sm" data-action="close-modals">✕</button>
+      </div>
+      <canvas id="qrCanvas" width="210" height="210" style="background:#FFF;border-radius:10px;padding:8px;margin:6px auto;display:block;"></canvas>
+      <p class="card-sub">Telefon kamerasıyla okutup uygulamayı indir.</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  if (window.AndroidApp) document.body.classList.add("is-android-app");
+
+  const WORLD_CITIES = [
+    { id: "istanbul", name: "İstanbul", continent: "Avrupa", lat: 41.0, lon: 29.0, major: true },
+    { id: "rize", name: "Rize", continent: "Avrupa", lat: 41.02, lon: 40.52, major: false },
+    { id: "viyana", name: "Viyana", continent: "Avrupa", lat: 48.2, lon: 16.37, major: false },
+    { id: "berlin", name: "Berlin", continent: "Avrupa", lat: 52.52, lon: 13.4, major: false },
+    { id: "paris", name: "Paris", continent: "Avrupa", lat: 48.85, lon: 2.35, major: false },
+    { id: "londra", name: "Londra", continent: "Avrupa", lat: 51.5, lon: -0.12, major: true },
+    { id: "madrid", name: "Madrid", continent: "Avrupa", lat: 40.42, lon: -3.7, major: false },
+    { id: "moskova", name: "Moskova", continent: "Avrupa", lat: 55.75, lon: 37.62, major: false },
+    { id: "newyork", name: "New York", continent: "Kuzey Amerika", lat: 40.71, lon: -74.0, major: true },
+    { id: "chicago", name: "Chicago", continent: "Kuzey Amerika", lat: 41.88, lon: -87.63, major: false },
+    { id: "losangeles", name: "Los Angeles", continent: "Kuzey Amerika", lat: 34.05, lon: -118.24, major: true },
+    { id: "meksiko", name: "Meksiko", continent: "Kuzey Amerika", lat: 19.43, lon: -99.13, major: false },
+    { id: "bogota", name: "Bogota", continent: "Güney Amerika", lat: 4.71, lon: -74.07, major: false },
+    { id: "saopaulo", name: "São Paulo", continent: "Güney Amerika", lat: -23.55, lon: -46.63, major: false },
+    { id: "buenosaires", name: "Buenos Aires", continent: "Güney Amerika", lat: -34.6, lon: -58.38, major: false },
+    { id: "kahire", name: "Kahire", continent: "Afrika", lat: 30.04, lon: 31.24, major: false },
+    { id: "lagos", name: "Lagos", continent: "Afrika", lat: 6.52, lon: 3.38, major: false },
+    { id: "capetown", name: "Cape Town", continent: "Afrika", lat: -33.92, lon: 18.42, major: false },
+    { id: "dubai", name: "Dubai", continent: "Asya", lat: 25.2, lon: 55.27, major: true },
+    { id: "mumbai", name: "Mumbai", continent: "Asya", lat: 19.08, lon: 72.88, major: false },
+    { id: "pekin", name: "Pekin", continent: "Asya", lat: 39.9, lon: 116.4, major: true },
+    { id: "tokyo", name: "Tokyo", continent: "Asya", lat: 35.68, lon: 139.69, major: true },
+    { id: "singapur", name: "Singapur", continent: "Asya", lat: 1.35, lon: 103.82, major: false },
+    { id: "sidney", name: "Sidney", continent: "Okyanusya", lat: -33.87, lon: 151.21, major: true }
+  ];
+
+  const CITY_MAP = Object.fromEntries(WORLD_CITIES.map(c => [c.id, c]));
+
+  const CONTINENTS = [
+    [[-168,65],[-150,70],[-125,70],[-95,68],[-78,62],[-65,54],[-56,47],[-70,41],[-81,25],[-90,21],[-84,10],[-98,16],[-108,24],[-118,33],[-124,42],[-135,57],[-152,60]],
+    [[-52,60],[-42,60],[-20,70],[-22,81],[-52,81],[-60,72]],
+    [[-79,9],[-68,11],[-50,1],[-35,-6],[-38,-18],[-48,-28],[-58,-38],[-68,-54],[-74,-48],[-72,-20],[-81,-5]],
+    [[-9,37],[-9,43],[-2,43],[-4,48],[4,52],[9,54],[5,61],[18,69],[32,70],[42,66],[52,60],[44,47],[38,44],[28,41],[24,38],[16,38],[12,44],[5,43],[0,39]],
+    [[-6,50],[2,51],[0,58],[-5,57]],
+    [[-17,15],[-6,36],[10,37],[32,31],[43,12],[51,11],[40,-5],[34,-26],[20,-35],[12,-18],[8,4],[-8,5]],
+    [[44,-25],[49,-13],[50,-18],[46,-25]],
+    [[27,41],[42,42],[52,60],[68,72],[105,76],[140,72],[172,66],[162,55],[141,52],[132,42],[122,38],[121,25],[109,20],[103,2],[98,16],[88,22],[77,8],[67,24],[56,26],[49,29],[36,36]],
+    [[130,31],[136,34],[141,38],[145,44],[140,42],[135,36]],
+    [[96,5],[105,-6],[115,-8],[125,-6],[117,2],[105,0]],
+    [[114,-22],[130,-12],[143,-11],[153,-26],[150,-37],[138,-35],[124,-33],[115,-34]],
+    [[167,-46],[174,-36],[178,-38],[171,-45]]
+  ];
+
+  const GLOBAL_CORRIDORS = [
+    ["istanbul","londra"],["londra","newyork"],["newyork","losangeles"],["losangeles","tokyo"],
+    ["tokyo","sidney"],["sidney","dubai"],["dubai","istanbul"],
+    ["istanbul","rize"],["istanbul","viyana"],["viyana","berlin"],["berlin","paris"],["paris","londra"],["paris","madrid"],
+    ["berlin","moskova"],["moskova","pekin"],["pekin","tokyo"],["pekin","singapur"],["singapur","sidney"],
+    ["dubai","mumbai"],["mumbai","singapur"],["istanbul","kahire"],["kahire","dubai"],["kahire","lagos"],["lagos","capetown"],
+    ["newyork","chicago"],["chicago","losangeles"],["losangeles","meksiko"],["meksiko","bogota"],["bogota","saopaulo"],["saopaulo","buenosaires"]
+  ];
+
+  const DEFAULT_WORLD_ROUTES = [
+    { id: "world-main", name: "Ana Dünya Turu (6 Kıta)", stops: ["istanbul", "londra", "newyork", "losangeles", "tokyo", "sidney", "dubai", "istanbul"], fixedKm: 42150 },
+    { id: "silk-pacific", name: "İstanbul → Pekin → Tokyo İpek Yolu", stops: ["istanbul", "rize", "moskova", "pekin", "tokyo"], fixedKm: 12840 },
+    { id: "americas-exp", name: "Pan-Amerikan Ekspres (NY → Buenos Aires)", stops: ["newyork", "chicago", "losangeles", "meksiko", "bogota", "saopaulo", "buenosaires"], fixedKm: 18420 },
+    { id: "africa-asia", name: "İstanbul → Cape Town → Dubai → Sidney", stops: ["istanbul", "kahire", "lagos", "capetown", "dubai", "singapur", "sidney"], fixedKm: 29650 }
+  ];
+
+  const SERVERS = [
+    { id: "global1", game: "DÜNYA TURU", name: "Global Dünya Turu #1", tag: "6 Kıta · 24 Şehir · Canlı Konvoy", cap: 8000, online: 6420, ping: 34, traffic: false },
+    { id: "global-ai", game: "DÜNYA TURU", name: "Global Trafik Sunucusu (AI)", tag: "Kıtalararası Yoğun AI Trafik", cap: 4000, online: 3180, ping: 39, traffic: true },
+    { id: "ets-s1", game: "ETS 2", name: "TR Sunucu 1 (Simülasyon)", tag: "İstanbul–Avrupa · 110 km/s", cap: 4200, online: 3290, ping: 32, traffic: false },
+    { id: "ats-s1", game: "ATS", name: "ATS Sunucu 1 (Amerika)", tag: "I-5 / I-15 / I-40 · 80 mph", cap: 2500, online: 1930, ping: 48, traffic: false }
+  ];
+
+  const FLEET_SEEDS = [
+    { name: "Kaptan_TR", vtc: "TR", truck: "Scania S730", cargo: "Dünya Turu Özel", isMainTour: true },
+    { name: "AnadoluExpress", vtc: "ANADOLU", truck: "Volvo FH16", cargo: "Otomotiv Parçası" },
+    { name: "KaradenizTrans", vtc: "KARADENİZ", truck: "Mercedes Actros", cargo: "Çay & Gıda" },
+    { name: "RizeLojistik53", vtc: "VTC-53", truck: "Scania R580", cargo: "Elektronik" },
+    { name: "Kartal34", vtc: "KARTAL", truck: "DAF XG+", cargo: "Konteyner" },
+    { name: "Bozkurt_VTC", vtc: "BOZKURT", truck: "MAN TGX", cargo: "İnşaat Makinesi" },
+    { name: "PacificHaul", vtc: "USA-TR", truck: "Peterbilt 389", cargo: "Tanker" },
+    { name: "TokyoDriftTR", vtc: "ASYA", truck: "Volvo VNL", cargo: "Teknoloji" },
+    { name: "SidneyKargo", vtc: "OKYANUS", truck: "Kenworth W900", cargo: "Lojistik Palet" },
+    { name: "DubaiExpress", vtc: "GULF", truck: "Scania S730", cargo: "Tıbbi Malzeme" },
+    { name: "EgeKargo35", vtc: "EGE", truck: "Renault T", cargo: "Soğuk Zincir" },
+    { name: "Trakya22", vtc: "TRAKYA", truck: "Mercedes Actros", cargo: "Tekstil" },
+    { name: "Sivas58_MP", vtc: "ANADOLU", truck: "Volvo FH16", cargo: "Ağır Nakliye" },
+    { name: "TorosNakliyat", vtc: "TOROS", truck: "DAF XG+", cargo: "Tarım Makinesi" },
+    { name: "AtalarVTC", vtc: "ATALAR", truck: "Scania S730", cargo: "Özel Kargo" },
+    { name: "BalkanTır", vtc: "BALKAN", truck: "MAN TGX", cargo: "Makine Parçası" },
+    { name: "MarmaraKing", vtc: "TR-LOJ", truck: "Volvo FH16", cargo: "Gıda Konteyneri" },
+    { name: "PoyrazTrans", vtc: "KARADENİZ", truck: "Scania R500", cargo: "Kereste" }
+  ];
+
+  function haversineKm(c1, c2) {
+    const R = 6371, toRad = d => d * Math.PI / 180;
+    const dLat = toRad(c2.lat - c1.lat), dLon = toRad(c2.lon - c1.lon);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(c1.lat)) * Math.cos(toRad(c2.lat)) * Math.sin(dLon / 2) ** 2;
+    return Math.round(2 * R * Math.asin(Math.sqrt(a)) * 1.18);
+  }
+
+  function calcRouteTotalKm(routeObj) {
+    if (routeObj.fixedKm) return routeObj.fixedKm;
+    let total = 0;
+    for (let i = 0; i < routeObj.stops.length - 1; i++) {
+      const a = CITY_MAP[routeObj.stops[i]], b = CITY_MAP[routeObj.stops[i + 1]];
+      if (a && b) total += haversineKm(a, b);
+    }
+    return Math.max(500, total);
+  }
+
+  function interpLonLat(c1, c2, t) {
+    let dLon = c2.lon - c1.lon;
+    if (dLon > 180) dLon -= 360;
+    if (dLon < -180) dLon += 360;
+    let lon = c1.lon + dLon * t;
+    if (lon > 180) lon -= 360;
+    if (lon < -180) lon += 360;
+    const lat = c1.lat + (c2.lat - c1.lat) * t + Math.sin(t * Math.PI) * 3.5;
+    return { lon, lat };
+  }
+
+  function loadSavedRoutes() {
+    try {
+      const raw = localStorage.getItem("ttr_world_routes_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    } catch {}
+    return JSON.parse(JSON.stringify(DEFAULT_WORLD_ROUTES));
+  }
+
+  const state = {
+    tab: "map",
+    mode: "world",
+    sidePanel: "drivers",
+    savedRoutes: loadSavedRoutes(),
+    activeRouteId: "world-main",
+    tourRunning: true,
+    tourSpeedMult: 1,
+    tourProgress: 0.389,
+    followTour: false,
+    selectedDriverId: 1001,
+    drivers: [],
+    feed: [],
+    user: JSON.parse(localStorage.getItem("ttr_user") || "null"),
+    settings: JSON.parse(localStorage.getItem("ttr_settings_w") || '{"username":"Kaptan_TR","vtc":"TR","keepScreen":false,"vibrate":true}'),
+    downloadUrls: JSON.parse(localStorage.getItem("ttr_dl_urls") || '{"win":"","apk":""}'),
+    convoys: [
+      { id: 1, title: "Büyük 6 Kıta Dünya Turu Konvoyu", route: "İstanbul → Londra → New York → Los Angeles → Tokyo → Sidney → Dubai → İstanbul", routeId: "world-main", time: "Canlı · Şu An Yolda", server: "Dünya Turu Global 1", count: 1420, joined: true },
+      { id: 2, title: "İpek Yolu Ekspres (İstanbul → Tokyo)", route: "İstanbul → Rize → Moskova → Pekin → Tokyo", routeId: "silk-pacific", time: "Bu Akşam 21:00", server: "Dünya Turu Global 1", count: 318, joined: false },
+      { id: 3, title: "Pan-Amerikan Gece Seferi", route: "New York → Los Angeles → Meksiko → Buenos Aires", routeId: "americas-exp", time: "Cumartesi 22:00", server: "ATS Sunucu 1", count: 194, joined: false }
+    ],
+    mapCam: { x: 0, y: 0, zoom: 1.05, dragging: false, lastX: 0, lastY: 0 },
+    mode3d: "globe",
+    globe: { rotLon: -25, rotLat: 18, autoSpin: true, zoom: 1, dragging: false, lastX: 0, lastY: 0 },
+    truck3d: { camMode: "follow", tod: "night", rain: false, lights: true, beacon: true, yaw: 0.38, dragging: false, lastX: 0, roadOffset: 0 },
+    globalActiveCount: 14820
+  };
+
+  function getActiveRoute() {
+    return state.savedRoutes.find(r => r.id === state.activeRouteId) || state.savedRoutes[0];
+  }
+
+  function getTourPosition(routeObj, progress) {
+    const stops = routeObj.stops;
+    const segCount = Math.max(1, stops.length - 1);
+    const scaled = (progress % 1) * segCount;
+    const segIdx = Math.min(segCount - 1, Math.floor(scaled));
+    const localT = scaled - segIdx;
+    const a = CITY_MAP[stops[segIdx]] || WORLD_CITIES[0];
+    const b = CITY_MAP[stops[segIdx + 1]] || WORLD_CITIES[1];
+    const pos = interpLonLat(a, b, localT);
+    const nextPos = interpLonLat(a, b, Math.min(1, localT + 0.02));
+    return { lon: pos.lon, lat: pos.lat, from: a, to: b, segIdx, nextLon: nextPos.lon, nextLat: nextPos.lat };
+  }
+
+  function initDrivers() {
+    state.drivers = FLEET_SEEDS.map((seed, idx) => {
+      const pair = GLOBAL_CORRIDORS[idx % GLOBAL_CORRIDORS.length];
+      const a = CITY_MAP[pair[0]], b = CITY_MAP[pair[1]];
+      return {
+        id: 1001 + idx,
+        name: seed.isMainTour ? (state.settings.username || seed.name) : seed.name,
+        vtc: seed.isMainTour ? (state.settings.vtc || seed.vtc) : seed.vtc,
+        truck: seed.truck,
+        cargo: seed.cargo,
+        isMainTour: Boolean(seed.isMainTour),
+        fromId: a.id,
+        toId: b.id,
+        t: (idx * 0.17) % 1,
+        lon: a.lon,
+        lat: a.lat,
+        speed: 82 + (idx % 24),
+        ping: 28 + (idx * 3) % 40,
+        continent: a.continent
+      };
+    });
+  }
+  initDrivers();
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function vibrateSafe() {
+    if (state.settings.vibrate && window.AndroidApp && window.AndroidApp.vibrate) window.AndroidApp.vibrate();
+  }
+
+  function pushFeed(text) {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    state.feed.unshift(`[${hh}:${mm}] ${text}`);
+    if (state.feed.length > 16) state.feed.pop();
+    const el = document.getElementById("liveFeedList");
+    if (el) el.innerHTML = state.feed.map(f => `<div class="feed-item">${f}</div>`).join("");
+  }
+
+  function getSelectedDriver() {
+    return state.drivers.find(d => d.id === state.selectedDriverId) || state.drivers[0];
+  }
+
+  function switchTab(tabName) {
+    state.tab = tabName;
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    const el = document.getElementById("view-" + tabName);
+    if (el) el.classList.add("active");
+    document.querySelectorAll(".nav-tab[data-tab], .mobile-bottom button[data-tab]").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === tabName);
+    });
+    if (tabName === "map") resizeWorldCanvas();
+    if (tabName === "view3d") { resize3dCanvas(); update3dHud(); }
+    if (tabName === "servers") renderServers();
+    if (tabName === "convoys") renderConvoys();
+    if (tabName === "players") renderPlayersTable();
+  }
+
+  function switchSidePanel(side) {
+    state.sidePanel = side;
+    document.querySelectorAll(".side-panel").forEach(p => p.classList.remove("active"));
+    const p = document.getElementById("sidePanel-" + side);
+    if (p) p.classList.add("active");
+    document.querySelectorAll(".side-tab").forEach(b => b.classList.toggle("active", b.dataset.side === side));
+  }
+
+  function applyModeCamera(mode) {
+    state.mode = mode;
+    document.getElementById("modeSelect").value = mode;
+    state.followTour = false;
+    if (mode === "world") {
+      state.mapCam.zoom = 1.05; state.mapCam.x = 0; state.mapCam.y = 0;
+      document.getElementById("brandMainTitle").textContent = "TruckersTR MP — DÜNYA TURU";
+      document.getElementById("brandSubTitle").textContent = "CANLI DÜNYA HARİTASI";
+      document.getElementById("globalScopeText").textContent = "Dünya Genelinde";
+      document.getElementById("tourBannerText").textContent = "DÜNYAYI GEZ — Aktif Dünya Turu Seferi: 6 Kıta, 24 Şehir";
+    } else if (mode === "ets2") {
+      state.mapCam.zoom = 2.9; centerMapOnLonLat(20, 46);
+      document.getElementById("brandMainTitle").textContent = "TruckersTR MP — ETS 2";
+      document.getElementById("brandSubTitle").textContent = "AVRUPA & TÜRKİYE HARİTASI";
+      document.getElementById("globalScopeText").textContent = "Avrupa & Türkiye";
+      document.getElementById("tourBannerText").textContent = "ETS 2 CANLI HARİTA — İstanbul, Rize, Berlin, Paris, Londra";
+    } else if (mode === "ats") {
+      state.mapCam.zoom = 2.6; centerMapOnLonLat(-98, 37);
+      document.getElementById("brandMainTitle").textContent = "TruckersTR MP — ATS";
+      document.getElementById("brandSubTitle").textContent = "AMERIKA CANLI HARİTASI";
+      document.getElementById("globalScopeText").textContent = "Kuzey Amerika";
+      document.getElementById("tourBannerText").textContent = "ATS CANLI HARİTA — New York, Chicago, Los Angeles";
+    }
+    updateTourUI();
+  }
+
+  function set3dMode(m) {
+    state.mode3d = m;
+    document.getElementById("btn3dModeGlobe").classList.toggle("active", m === "globe");
+    document.getElementById("btn3dModeTruck").classList.toggle("active", m === "truck");
+    document.getElementById("globeControlsBar").style.display = m === "globe" ? "flex" : "none";
+    document.getElementById("truckControlsBar").style.display = m === "truck" ? "flex" : "none";
+    update3dHud();
+  }
+
+  function updateTourUI() {
+    const r = getActiveRoute();
+    const totalKm = calcRouteTotalKm(r);
+    const doneKm = Math.round(totalKm * state.tourProgress);
+    const pct = Math.round(state.tourProgress * 100);
+    const pos = getTourPosition(r, state.tourProgress);
+
+    document.getElementById("tourRouteChain").textContent = r.stops.map(id => CITY_MAP[id] ? CITY_MAP[id].name : id).join(" → ");
+    document.getElementById("metricTotalKm").textContent = `${totalKm.toLocaleString("tr-TR")} km`;
+    document.getElementById("metricDoneKm").textContent = `${doneKm.toLocaleString("tr-TR")} km (%${pct})`;
+    document.getElementById("tourProgressFill").style.width = `${pct}%`;
+    document.getElementById("mapLiveStageBadge").textContent = `${pos.from.name} → ${pos.to.name}`;
+
+    const stateBadge = document.getElementById("tourStateBadge");
+    const toggleBtn = document.getElementById("btnToggleTour");
+    if (state.tourRunning) {
+      stateBadge.textContent = `Seferde (${state.tourSpeedMult}x)`;
+      stateBadge.className = "badge badge-teal";
+      toggleBtn.textContent = "⏸ Dünyayı Gez (Duraklat)";
+    } else {
+      stateBadge.textContent = "Duraklatıldı";
+      stateBadge.className = "badge badge-amber";
+      toggleBtn.textContent = "↻ Dünyayı Gez (Rotayı Başlat)";
+    }
+
+    const followBtn = document.getElementById("btnFollowTour");
+    followBtn.className = state.followTour ? "btn btn-amber" : "btn";
+    followBtn.textContent = state.followTour ? "◎ Kamera Kilitli (Bırak)" : "◎ Canlı Kamera Takip";
+  }
+
+  function renderMapDriverList() {
+    const el = document.getElementById("mapDriverList");
+    const q = (document.getElementById("driverSearchInput").value || "").trim().toLowerCase();
+    const list = state.drivers.filter(d => {
+      if (!q) return true;
+      const f = CITY_MAP[d.fromId]?.name || "", t = CITY_MAP[d.toId]?.name || "";
+      return d.name.toLowerCase().includes(q) || d.vtc.toLowerCase().includes(q) || f.toLowerCase().includes(q) || t.toLowerCase().includes(q) || d.continent.toLowerCase().includes(q);
+    });
+    el.innerHTML = list.map(d => {
+      const f = CITY_MAP[d.fromId]?.name || "", t = CITY_MAP[d.toId]?.name || "";
+      return `
+        <button type="button" class="driver-item ${d.id === state.selectedDriverId ? "selected" : ""}" data-action="select-driver" data-id="${d.id}">
+          <div>
+            <div class="driver-name">[${d.vtc}] ${d.name} ${d.isMainTour ? "★" : ""}</div>
+            <div class="driver-meta">${f} → ${t} · ${d.continent}</div>
+          </div>
+          <span class="badge ${d.isMainTour ? "badge-amber" : "badge-teal"}">${d.speed} km/s</span>
+        </button>`;
+    }).join("");
+  }
+
+  function renderSelectedDriverCard() {
+    const d = getSelectedDriver();
+    if (!d) return;
+    const f = CITY_MAP[d.fromId]?.name || "", t = CITY_MAP[d.toId]?.name || "";
+    document.getElementById("selName").textContent = `[${d.vtc}] ${d.name}`;
+    document.getElementById("selSub").textContent = d.isMainTour ? `Dünya Turunda · ${d.truck}` : `${d.truck} · ID #${d.id}`;
+    document.getElementById("selContinentBadge").textContent = d.continent;
+    document.getElementById("selLeg").textContent = `${f} → ${t}`;
+    document.getElementById("selSpeed").textContent = `${d.speed} km/s · ${d.ping} ms`;
+    document.getElementById("selTruck").textContent = d.truck;
+    document.getElementById("selCargo").textContent = d.cargo;
+  }
+
+  function renderSavedRoutes() {
+    const container = document.getElementById("savedRoutesList");
+    if (!container) return;
+    container.innerHTML = state.savedRoutes.map(r => {
+      const isAct = r.id === state.activeRouteId;
+      const km = calcRouteTotalKm(r);
+      const chain = r.stops.map(id => CITY_MAP[id] ? CITY_MAP[id].name : id).join(" → ");
+      return `
+        <div class="saved-route-item ${isAct ? "active-route" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:13px;">${r.name}</strong>
+            <span class="badge badge-teal">${km.toLocaleString("tr-TR")} km</span>
+          </div>
+          <div class="card-sub">${chain}</div>
+          <div style="display:flex;gap:6px;margin-top:2px;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-action="activate-world-route" data-id="${r.id}">
+              ${isAct ? "Aktif Tur Rotası" : "Turu Bu Rotada Başlat"}
+            </button>
+            ${r.id !== "world-main" ? `<button type="button" class="btn btn-danger btn-sm" data-action="delete-world-route" data-id="${r.id}">Sil</button>` : ""}
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function renderServers() {
+    const grid = document.getElementById("serverCardsGrid");
+    grid.innerHTML = SERVERS.map(s => {
+      const pct = Math.min(100, Math.round((s.online / s.cap) * 100));
+      return `
+        <div class="server-card ${s.traffic ? "traffic" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <span class="badge ${s.traffic ? "badge-amber" : "badge-teal"}" style="margin-bottom:5px;">${s.game}</span>
+              <h3 class="card-title" style="margin:0;">${s.name}</h3>
+              <div class="card-sub">${s.tag}</div>
+            </div>
+            <span class="badge badge-green">${s.ping} ms</span>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;">
+              <span><b>${s.online.toLocaleString("tr-TR")}</b> / ${s.cap.toLocaleString("tr-TR")} Tır</span>
+              <span style="color:var(--muted);">%${pct} Dolu</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill ${s.traffic ? "amber" : ""}" style="width:${pct}%"></div></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn ${s.traffic ? "btn-amber" : "btn-primary"} btn-sm" style="flex:1;" data-action="server-join" data-name="${s.name}">Haritada İzle</button>
+            <button type="button" class="btn btn-sm" data-tab="players">Oyuncular</button>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function renderConvoys() {
+    const grid = document.getElementById("convoyGrid");
+    grid.innerHTML = state.convoys.map(c => `
+      <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="badge badge-teal">${c.server}</span>
+          <span class="badge badge-amber">${c.count.toLocaleString("tr-TR")} Tır</span>
+        </div>
+        <h3 class="card-title" style="margin:0;">${c.title}</h3>
+        <div class="card-sub">${c.route}</div>
+        <div class="card-sub">Zaman: <b style="color:var(--text);">${c.time}</b></div>
+        <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+          <button type="button" class="btn ${c.joined ? "btn-amber" : "btn-primary"} btn-sm" style="flex:1;" data-action="toggle-convoy" data-id="${c.id}">
+            ${c.joined ? "Katıldın" : "Konvoya Katıl"}
+          </button>
+          ${c.routeId ? `<button type="button" class="btn btn-teal btn-sm" data-action="open-convoy-route" data-route-id="${c.routeId}">Rotayı Gör</button>` : ""}
+        </div>
+      </div>`).join("");
+  }
+
+  function renderPlayersTable() {
+    const body = document.getElementById("playersTableBody");
+    const cont = document.getElementById("playerContinentSelect").value;
+    const q = (document.getElementById("playerTableSearch").value || "").trim().toLowerCase();
+    const list = state.drivers.filter(d => {
+      if (cont !== "all" && d.continent !== cont) return false;
+      if (!q) return true;
+      const f = CITY_MAP[d.fromId]?.name || "", t = CITY_MAP[d.toId]?.name || "";
+      return d.name.toLowerCase().includes(q) || d.vtc.toLowerCase().includes(q) || f.toLowerCase().includes(q) || t.toLowerCase().includes(q);
+    });
+    document.getElementById("playersSubtitle").textContent = `${list.length} canlı takip edilen sürücü (Dünya genelinde ${state.globalActiveCount.toLocaleString("tr-TR")} aktif)`;
+    body.innerHTML = list.map(d => {
+      const f = CITY_MAP[d.fromId]?.name || "", t = CITY_MAP[d.toId]?.name || "";
+      return `
+        <tr>
+          <td><b>#${d.id}</b></td>
+          <td><b>${d.name}</b><br><span style="font-size:11px;color:var(--muted);">[${d.vtc}] · ${d.truck}</span></td>
+          <td><span class="badge badge-teal">${d.continent}</span></td>
+          <td><b>${f} → ${t}</b><br><span style="font-size:11px;color:var(--muted);">${d.cargo}</span></td>
+          <td>${d.speed} km/s<br><span style="font-size:11px;color:var(--muted);">${d.ping} ms</span></td>
+          <td>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="btn btn-teal btn-sm" data-action="locate-driver" data-id="${d.id}">Harita</button>
+              <button type="button" class="btn btn-primary btn-sm" data-action="watch-driver-3d" data-id="${d.id}">3D</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join("");
+  }
+
+  function populateNewRouteModalSelects() {
+    const opts = WORLD_CITIES.map(c => `<option value="${c.id}">${c.name} (${c.continent})</option>`).join("");
+    document.getElementById("nrStart").innerHTML = opts;
+    document.getElementById("nrEnd").innerHTML = opts;
+    document.getElementById("nrVia1").innerHTML = `<option value="">Ara durak yok</option>` + opts;
+    document.getElementById("nrVia2").innerHTML = `<option value="">Ara durak yok</option>` + opts;
+    document.getElementById("nrStart").value = "istanbul";
+    document.getElementById("nrVia1").value = "dubai";
+    document.getElementById("nrVia2").value = "tokyo";
+    document.getElementById("nrEnd").value = "losangeles";
+  }
+
+  function updateHeaderAuth() {
+    const btn = document.getElementById("authBtn");
+    const badge = document.getElementById("downloadAuthBadge");
+    const logoutBtn = document.getElementById("btnLogout");
+    if (state.user) {
+      btn.textContent = state.user.name;
+      badge.textContent = `Steam Doğrulandı: ${state.user.name}`;
+      badge.className = "badge badge-green";
+      logoutBtn.style.display = "inline-flex";
+    } else {
+      btn.textContent = "Steam Giriş";
+      badge.textContent = "Steam Doğrulama: Bekleniyor";
+      badge.className = "badge badge-teal";
+      logoutBtn.style.display = "none";
+    }
+  }
+
+  // --- 2D DÜNYA HARİTASI ---
+  const worldCanvas = document.getElementById("worldCanvas");
+  const wctx = worldCanvas.getContext("2d");
+
+  function resizeWorldCanvas() {
+    const rect = worldCanvas.parentElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    worldCanvas.width = Math.floor(rect.width * dpr);
+    worldCanvas.height = Math.floor(rect.height * dpr);
+    wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function lonLatToScreen(lon, lat) {
+    const w = worldCanvas.clientWidth || 800, h = worldCanvas.clientHeight || 500;
+    const scale = Math.min(w / 360, h / 165) * state.mapCam.zoom;
+    return { x: w / 2 + lon * scale + state.mapCam.x, y: h / 2 - (lat - 12) * scale + state.mapCam.y };
+  }
+
+  function centerMapOnLonLat(lon, lat) {
+    const w = worldCanvas.clientWidth || 800, h = worldCanvas.clientHeight || 500;
+    const scale = Math.min(w / 360, h / 165) * state.mapCam.zoom;
+    state.mapCam.x = -lon * scale;
+    state.mapCam.y = (lat - 12) * scale;
+  }
+
+  function drawGeodesicLine(c1, c2, strokeStyle, lineWidth, dashed, dashOffset) {
+    wctx.save();
+    wctx.strokeStyle = strokeStyle;
+    wctx.lineWidth = lineWidth;
+    wctx.lineCap = "round";
+    if (dashed) { wctx.setLineDash([8, 6]); wctx.lineDashOffset = dashOffset || 0; }
+    wctx.beginPath();
+    let prevLon = null;
+    for (let i = 0; i <= 26; i++) {
+      const pt = interpLonLat(c1, c2, i / 26);
+      const sp = lonLatToScreen(pt.lon, pt.lat);
+      if (i === 0 || (prevLon !== null && Math.abs(pt.lon - prevLon) > 120)) wctx.moveTo(sp.x, sp.y);
+      else wctx.lineTo(sp.x, sp.y);
+      prevLon = pt.lon;
+    }
+    wctx.stroke();
+    wctx.restore();
+  }
+
+  function drawWorldMap(nowMs) {
+    const w = worldCanvas.clientWidth, h = worldCanvas.clientHeight;
+    if (!w || !h) return;
+
+    const r = getActiveRoute();
+    const tourPos = getTourPosition(r, state.tourProgress);
+    if (state.followTour) centerMapOnLonLat(tourPos.lon, tourPos.lat);
+
+    wctx.fillStyle = "#03161E";
+    wctx.fillRect(0, 0, w, h);
+
+    wctx.strokeStyle = "rgba(28, 224, 195, 0.06)";
+    wctx.lineWidth = 1;
+    for (let lon = -180; lon <= 180; lon += 30) {
+      const a = lonLatToScreen(lon, 82), b = lonLatToScreen(lon, -62);
+      wctx.beginPath(); wctx.moveTo(a.x, a.y); wctx.lineTo(b.x, b.y); wctx.stroke();
+    }
+    for (let lat = -60; lat <= 75; lat += 25) {
+      const a = lonLatToScreen(-180, lat), b = lonLatToScreen(180, lat);
+      wctx.beginPath(); wctx.moveTo(a.x, a.y); wctx.lineTo(b.x, b.y); wctx.stroke();
+    }
+
+    CONTINENTS.forEach(poly => {
+      wctx.fillStyle = "#0B2E38";
+      wctx.strokeStyle = "#175C6E";
+      wctx.lineWidth = 1.2;
+      wctx.beginPath();
+      poly.forEach((pt, i) => {
+        const sp = lonLatToScreen(pt[0], pt[1]);
+        if (i === 0) wctx.moveTo(sp.x, sp.y); else wctx.lineTo(sp.x, sp.y);
+      });
+      wctx.closePath();
+      wctx.fill();
+      wctx.stroke();
+    });
+
+    GLOBAL_CORRIDORS.forEach(pair => {
+      const a = CITY_MAP[pair[0]], b = CITY_MAP[pair[1]];
+      if (a && b) drawGeodesicLine(a, b, "rgba(56, 189, 248, 0.16)", 1.2, false, 0);
+    });
+
+    for (let i = 0; i < r.stops.length - 1; i++) {
+      const a = CITY_MAP[r.stops[i]], b = CITY_MAP[r.stops[i + 1]];
+      if (!a || !b) continue;
+      const passed = i < tourPos.segIdx;
+      drawGeodesicLine(a, b, passed ? "rgba(245, 158, 11, 0.35)" : "rgba(28, 224, 195, 0.28)", 6, false, 0);
+      drawGeodesicLine(a, b, passed ? "#F59E0B" : "#1CE0C3", 2.4, true, -(nowMs * 0.03));
+    }
+
+    WORLD_CITIES.forEach(c => {
+      const sp = lonLatToScreen(c.lon, c.lat);
+      const inTour = r.stops.includes(c.id), isStart = r.stops[0] === c.id;
+      if (inTour) {
+        wctx.fillStyle = isStart ? "rgba(28, 224, 195, 0.25)" : "rgba(56, 189, 248, 0.22)";
+        wctx.beginPath(); wctx.arc(sp.x, sp.y, isStart ? 9 : 6.5, 0, Math.PI * 2); wctx.fill();
+      }
+      wctx.fillStyle = isStart ? "#1CE0C3" : (inTour ? "#38BDF8" : "#64A5B5");
+      wctx.beginPath(); wctx.arc(sp.x, sp.y, inTour ? 3.8 : 2.5, 0, Math.PI * 2); wctx.fill();
+      if (c.major || inTour || state.mapCam.zoom >= 1.65) {
+        wctx.fillStyle = isStart ? "#1CE0C3" : "#E2F4F8";
+        wctx.font = inTour ? "700 10.5px sans-serif" : "600 9.5px sans-serif";
+        wctx.textAlign = "center";
+        wctx.fillText(isStart ? `${c.name} (Başlangıç)` : c.name, sp.x, sp.y + 14);
+      }
+    });
+
+    state.drivers.forEach((d, idx) => {
+      if (d.isMainTour) return;
+      const sp = lonLatToScreen(d.lon, d.lat);
+      const isSel = d.id === state.selectedDriverId;
+      wctx.fillStyle = isSel ? "#F59E0B" : "#38BDF8";
+      wctx.fillRect(sp.x - 5, sp.y - 2.5, 10, 5);
+      wctx.fillStyle = "#F8FAFC";
+      wctx.fillRect(sp.x + 3, sp.y - 2.5, 3, 5);
+      if (isSel || idx < 4 || state.mapCam.zoom >= 1.8) {
+        wctx.font = "700 9.5px sans-serif";
+        const label = idx < 2 ? `[${d.vtc}] ${d.name}` : d.name;
+        const tw = wctx.measureText(label).width + 10;
+        wctx.fillStyle = "rgba(3, 21, 27, 0.85)";
+        wctx.fillRect(sp.x - tw / 2, sp.y - 20, tw, 14);
+        wctx.strokeStyle = isSel ? "#F59E0B" : "#186475";
+        wctx.lineWidth = 1;
+        wctx.strokeRect(sp.x - tw / 2, sp.y - 20, tw, 14);
+        wctx.fillStyle = "#E2F7F5";
+        wctx.textAlign = "center";
+        wctx.fillText(label, sp.x, sp.y - 10);
+      }
+    });
+
+    const tp = lonLatToScreen(tourPos.lon, tourPos.lat);
+    const tNext = lonLatToScreen(tourPos.nextLon, tourPos.nextLat);
+    const angle = Math.atan2(tNext.y - tp.y, tNext.x - tp.x);
+
+    wctx.save();
+    wctx.translate(tp.x, tp.y);
+    wctx.strokeStyle = "rgba(245, 158, 11, 0.65)";
+    wctx.lineWidth = 2;
+    wctx.beginPath(); wctx.arc(0, 0, 10 + Math.sin(nowMs * 0.006) * 4, 0, Math.PI * 2); wctx.stroke();
+    wctx.rotate(angle);
+    wctx.fillStyle = "#F59E0B"; wctx.fillRect(-10, -4, 14, 8);
+    wctx.fillStyle = "#1CE0C3"; wctx.fillRect(4, -4, 6, 8);
+    wctx.restore();
+
+    const mainDriver = state.drivers[0];
+    const mainLabel = `[${mainDriver.vtc}] ${mainDriver.name} - Dünya Turunda (${mainDriver.truck})`;
+    wctx.font = "700 10px sans-serif";
+    const mtw = wctx.measureText(mainLabel).width + 12;
+    wctx.fillStyle = "rgba(3, 21, 27, 0.92)";
+    wctx.fillRect(tp.x - mtw / 2, tp.y - 28, mtw, 17);
+    wctx.strokeStyle = "#1CE0C3";
+    wctx.strokeRect(tp.x - mtw / 2, tp.y - 28, mtw, 17);
+    wctx.fillStyle = "#F8FAFC";
+    wctx.textAlign = "center";
+    wctx.fillText(mainLabel, tp.x, tp.y - 16);
+  }
+
+  let mapDragged = false;
+  function getPtr(e, canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: cx - rect.left, y: cy - rect.top };
+  }
+  worldCanvas.addEventListener("mousedown", e => {
+    const p = getPtr(e, worldCanvas);
+    state.mapCam.dragging = true; state.mapCam.lastX = p.x; state.mapCam.lastY = p.y; mapDragged = false;
+  });
+  window.addEventListener("mousemove", e => {
+    if (!state.mapCam.dragging) return;
+    const p = getPtr(e, worldCanvas);
+    const dx = p.x - state.mapCam.lastX, dy = p.y - state.mapCam.lastY;
+    if (Math.abs(dx) + Math.abs(dy) > 3) { mapDragged = true; state.followTour = false; }
+    state.mapCam.x += dx; state.mapCam.y += dy; state.mapCam.lastX = p.x; state.mapCam.lastY = p.y;
+  });
+  window.addEventListener("mouseup", e => {
+    if (!state.mapCam.dragging) return;
+    state.mapCam.dragging = false;
+    if (!mapDragged) pickDriverOnWorldMap(e);
+  });
+  worldCanvas.addEventListener("touchstart", e => {
+    const p = getPtr(e, worldCanvas);
+    state.mapCam.dragging = true; state.mapCam.lastX = p.x; state.mapCam.lastY = p.y; mapDragged = false;
+  }, { passive: true });
+  worldCanvas.addEventListener("touchmove", e => {
+    if (!state.mapCam.dragging) return;
+    const p = getPtr(e, worldCanvas);
+    const dx = p.x - state.mapCam.lastX, dy = p.y - state.mapCam.lastY;
+    if (Math.abs(dx) + Math.abs(dy) > 3) { mapDragged = true; state.followTour = false; }
+    state.mapCam.x += dx; state.mapCam.y += dy; state.mapCam.lastX = p.x; state.mapCam.lastY = p.y;
+  }, { passive: true });
+  worldCanvas.addEventListener("touchend", e => {
+    if (!state.mapCam.dragging) return;
+    state.mapCam.dragging = false;
+    if (!mapDragged) pickDriverOnWorldMap(e);
+  });
+  worldCanvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    const f = e.deltaY < 0 ? 1.14 : 0.87;
+    state.mapCam.zoom = Math.max(0.85, Math.min(5, state.mapCam.zoom * f));
+  }, { passive: false });
+
+  function pickDriverOnWorldMap(e) {
+    const rect = worldCanvas.getBoundingClientRect();
+    const cx = (e.changedTouches ? e.changedTouches[0].clientX : e.clientX) - rect.left;
+    const cy = (e.changedTouches ? e.changedTouches[0].clientY : e.clientY) - rect.top;
+    let best = null, bestD = 26;
+    state.drivers.forEach(d => {
+      const sp = lonLatToScreen(d.lon, d.lat);
+      const dist = Math.hypot(sp.x - cx, sp.y - cy);
+      if (dist < bestD) { bestD = dist; best = d; }
+    });
+    if (best) {
+      state.selectedDriverId = best.id;
+      renderMapDriverList();
+      renderSelectedDriverCard();
+      vibrateSafe();
+    }
+  }
+
+  // --- 3D KÜRE & 3D TIR ---
+  const canvas3d = document.getElementById("canvas3d");
+  const c3 = canvas3d.getContext("2d");
+
+  function resize3dCanvas() {
+    const rect = canvas3d.parentElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas3d.width = Math.floor(rect.width * dpr);
+    canvas3d.height = Math.floor(rect.height * dpr);
+    c3.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function update3dHud() {
+    const d = getSelectedDriver(), r = getActiveRoute(), km = calcRouteTotalKm(r);
+    if (state.mode3d === "globe") {
+      document.getElementById("hud3dModeBadge").textContent = "3D Dünya Küresi";
+      document.getElementById("hud3dTitle").textContent = r.name;
+      document.getElementById("hud3dSub").textContent = `6 Kıta · 24 Şehir · ${km.toLocaleString("tr-TR")} km`;
+      document.getElementById("hud3dSpeed").textContent = `${state.drivers[0].speed} km/s`;
+    } else {
+      document.getElementById("hud3dModeBadge").textContent = "3D Tır Kamerası";
+      document.getElementById("hud3dTitle").textContent = `[${d.vtc}] ${d.name}`;
+      document.getElementById("hud3dSub").textContent = `${CITY_MAP[d.fromId]?.name || ""} → ${CITY_MAP[d.toId]?.name || ""} · ${d.truck}`;
+      document.getElementById("hud3dSpeed").textContent = `${d.speed} km/s`;
+    }
+  }
+
+  function projectGlobe(lon, lat, R, cx, cy, alt) {
+    const rad = Math.PI / 180, phi = lat * rad, lam = (lon + state.globe.rotLon) * rad, tilt = state.globe.rotLat * rad;
+    const r = R * (1 + (alt || 0));
+    const x0 = r * Math.cos(phi) * Math.sin(lam), y0 = r * Math.sin(phi), z0 = r * Math.cos(phi) * Math.cos(lam);
+    const y1 = y0 * Math.cos(tilt) - z0 * Math.sin(tilt), z1 = y0 * Math.sin(tilt) + z0 * Math.cos(tilt);
+    return { x: cx + x0, y: cy - y1, visible: z1 > -R * 0.04 };
+  }
+
+  function draw3DGlobe(dt, nowMs) {
+    const w = canvas3d.clientWidth, h = canvas3d.clientHeight;
+    if (!w || !h) return;
+    if (state.globe.autoSpin && !state.globe.dragging) state.globe.rotLon = (state.globe.rotLon - dt * 11) % 360;
+
+    c3.fillStyle = "#020E14"; c3.fillRect(0, 0, w, h);
+    c3.fillStyle = "rgba(186, 230, 253, 0.35)";
+    for (let i = 0; i < 45; i++) c3.fillRect((i * 197.3) % w, (i * 93.7) % h, 1.5, 1.5);
+
+    const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.38 * state.globe.zoom;
+    c3.strokeStyle = "rgba(28, 224, 195, 0.25)"; c3.lineWidth = 6;
+    c3.beginPath(); c3.arc(cx, cy, R + 3, 0, Math.PI * 2); c3.stroke();
+    c3.fillStyle = "#04212C"; c3.strokeStyle = "#1CE0C3"; c3.lineWidth = 1.6;
+    c3.beginPath(); c3.arc(cx, cy, R, 0, Math.PI * 2); c3.fill(); c3.stroke();
+
+    CONTINENTS.forEach(poly => {
+      const projected = poly.map(pt => projectGlobe(pt[0], pt[1], R, cx, cy, 0.004));
+      if (projected.filter(p => p.visible).length < 3) return;
+      c3.fillStyle = "#0D3E4A"; c3.strokeStyle = "#1F788C"; c3.lineWidth = 1.1;
+      c3.beginPath();
+      let started = false;
+      projected.forEach(p => { if (p.visible) { if (!started) { c3.moveTo(p.x, p.y); started = true; } else c3.lineTo(p.x, p.y); } });
+      c3.closePath(); c3.fill(); c3.stroke();
+    });
+
+    const r = getActiveRoute(), tourPos = getTourPosition(r, state.tourProgress);
+    for (let i = 0; i < r.stops.length - 1; i++) {
+      const a = CITY_MAP[r.stops[i]], b = CITY_MAP[r.stops[i + 1]];
+      if (!a || !b) continue;
+      c3.strokeStyle = i < tourPos.segIdx ? "#F59E0B" : "#1CE0C3"; c3.lineWidth = 2.5;
+      c3.beginPath();
+      let drawing = false;
+      for (let s = 0; s <= 28; s++) {
+        const t = s / 28, pt = interpLonLat(a, b, t);
+        const p = projectGlobe(pt.lon, pt.lat, R, cx, cy, Math.sin(t * Math.PI) * 0.09);
+        if (p.visible) { if (!drawing) { c3.moveTo(p.x, p.y); drawing = true; } else c3.lineTo(p.x, p.y); }
+        else drawing = false;
+      }
+      c3.stroke();
+    }
+
+    WORLD_CITIES.forEach(city => {
+      const p = projectGlobe(city.lon, city.lat, R, cx, cy, 0.01);
+      if (!p.visible) return;
+      const inTour = r.stops.includes(city.id);
+      c3.fillStyle = inTour ? "#1CE0C3" : "#38BDF8";
+      c3.beginPath(); c3.arc(p.x, p.y, inTour ? 4.2 : 2.6, 0, Math.PI * 2); c3.fill();
+      if (inTour || city.major) {
+        c3.fillStyle = "#F8FAFC"; c3.font = "700 10.5px sans-serif"; c3.textAlign = "center";
+        c3.fillText(city.name, p.x, p.y - 8);
+      }
+    });
+
+    const tp = projectGlobe(tourPos.lon, tourPos.lat, R, cx, cy, 0.05);
+    if (tp.visible) {
+      c3.strokeStyle = "#F59E0B"; c3.lineWidth = 2;
+      c3.beginPath(); c3.arc(tp.x, tp.y, 9 + Math.sin(nowMs * 0.008) * 3, 0, Math.PI * 2); c3.stroke();
+      c3.fillStyle = "#F59E0B"; c3.beginPath(); c3.arc(tp.x, tp.y, 5, 0, Math.PI * 2); c3.fill();
+      c3.fillStyle = "#FEF08A"; c3.font = "800 11px sans-serif"; c3.textAlign = "center";
+      c3.fillText(`[${state.drivers[0].vtc}] ${state.drivers[0].name}`, tp.x, tp.y - 14);
+    }
+  }
+
+  function project3DTruck(px, py, pz, cam, w, h) {
+    const dx = px - cam.x, dy = py - cam.y, dz = pz - cam.z;
+    const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
+    const rx = dx * cosY - dz * sinY, rz0 = dx * sinY + dz * cosY;
+    const cosP = Math.cos(cam.pitch), sinP = Math.sin(cam.pitch);
+    const ry = dy * cosP - rz0 * sinP, rz = dy * sinP + rz0 * cosP;
+    if (rz < 0.8) return null;
+    return { x: w / 2 + (rx / rz) * 480, y: h / 2 - (ry / rz) * 480, z: rz };
+  }
+
+  function draw3DBox(cx, cy, cz, sx, sy, sz, colT, colS, colF, cam, w, h) {
+    const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+    const verts = [
+      [cx-hx,cy-hy,cz-hz],[cx+hx,cy-hy,cz-hz],[cx+hx,cy+hy,cz-hz],[cx-hx,cy+hy,cz-hz],
+      [cx-hx,cy-hy,cz+hz],[cx+hx,cy-hy,cz+hz],[cx+hx,cy+hy,cz+hz],[cx-hx,cy+hy,cz+hz]
+    ];
+    const pts = verts.map(v => project3DTruck(v[0], v[1], v[2], cam, w, h));
+    if (pts.some(p => !p)) return;
+    const faces = [
+      { idx: [4,5,6,7], col: colF }, { idx: [0,1,2,3], col: colF },
+      { idx: [0,4,7,3], col: colS }, { idx: [1,5,6,2], col: colS }, { idx: [3,2,6,7], col: colT }
+    ];
+    faces.forEach(f => { f.avgZ = f.idx.reduce((s, i) => s + pts[i].z, 0) / 4; });
+    faces.sort((a, b) => b.avgZ - a.avgZ);
+    faces.forEach(f => {
+      c3.fillStyle = f.col; c3.strokeStyle = "#03151B"; c3.lineWidth = 1;
+      c3.beginPath();
+      f.idx.forEach((vi, n) => { if (n === 0) c3.moveTo(pts[vi].x, pts[vi].y); else c3.lineTo(pts[vi].x, pts[vi].y); });
+      c3.closePath(); c3.fill(); c3.stroke();
+    });
+  }
+
+  function draw3DTruckScene(dt, nowMs) {
+    const w = canvas3d.clientWidth, h = canvas3d.clientHeight;
+    if (!w || !h) return;
+    const t3 = state.truck3d;
+    t3.roadOffset = (t3.roadOffset + 28 * dt) % 24;
+    if (t3.camMode === "orbit") t3.yaw += dt * 0.45;
+
+    const sky = t3.tod === "day" ? "#1E4B5A" : (t3.tod === "sunset" ? "#4A2C3B" : "#03161D");
+    const gnd = t3.tod === "day" ? "#0B3A3D" : "#052026";
+    c3.fillStyle = sky; c3.fillRect(0, 0, w, h * 0.44);
+    c3.fillStyle = gnd; c3.fillRect(0, h * 0.44, w, h * 0.56);
+
+    let cam = { x: Math.sin(t3.yaw) * 16, y: 6.5, z: -Math.cos(t3.yaw) * 16, yaw: -t3.yaw, pitch: -0.22 };
+    if (t3.camMode === "bumper") cam = { x: 0, y: 2.6, z: 6.5, yaw: 0, pitch: -0.05 };
+
+    const roadSegs = [
+      project3DTruck(-10,0,-40,cam,w,h), project3DTruck(10,0,-40,cam,w,h),
+      project3DTruck(10,0,140,cam,w,h), project3DTruck(-10,0,140,cam,w,h)
+    ];
+    if (roadSegs.every(Boolean)) {
+      c3.fillStyle = "#10242B";
+      c3.beginPath();
+      roadSegs.forEach((p, i) => { if (i === 0) c3.moveTo(p.x, p.y); else c3.lineTo(p.x, p.y); });
+      c3.closePath(); c3.fill();
+    }
+
+    c3.strokeStyle = "#CBD5E1"; c3.lineWidth = 2;
+    for (let z = -12; z < 120; z += 12) {
+      const zp = z - (t3.roadOffset % 12);
+      const a = project3DTruck(0, 0.05, zp, cam, w, h), b = project3DTruck(0, 0.05, zp + 5, cam, w, h);
+      if (a && b) { c3.beginPath(); c3.moveTo(a.x, a.y); c3.lineTo(b.x, b.y); c3.stroke(); }
+    }
+
+    const aiZ = 55 - ((nowMs * 0.025) % 85);
+    draw3DBox(-5.2, 1.3, aiZ, 2.2, 1.8, 5.2, "#F59E0B", "#B45309", "#D97706", cam, w, h);
+    draw3DBox(0, 2.3, -4.5, 2.7, 3.1, 10.5, "#E2E8F0", "#94A3B8", "#CBD5E1", cam, w, h);
+    draw3DBox(0, 2.1, 2.8, 2.6, 3.2, 3.2, "#1CE0C3", "#065056", "#0D9488", cam, w, h);
+
+    if (t3.lights) {
+      [project3DTruck(-0.9,1.1,4.5,cam,w,h), project3DTruck(0.9,1.1,4.5,cam,w,h)].forEach(fp => {
+        if (fp) { c3.fillStyle = "#FEF08A"; c3.beginPath(); c3.arc(fp.x, fp.y, 4.5, 0, Math.PI * 2); c3.fill(); }
+      });
+    }
+    if (t3.beacon && Math.floor(nowMs / 250) % 2 === 0) {
+      const bp = project3DTruck(0, 3.9, 2.8, cam, w, h);
+      if (bp) { c3.fillStyle = "#F59E0B"; c3.beginPath(); c3.arc(bp.x, bp.y, 6, 0, Math.PI * 2); c3.fill(); }
+    }
+    if (t3.rain) {
+      c3.strokeStyle = "rgba(186,230,253,0.45)"; c3.lineWidth = 1;
+      for (let i = 0; i < 65; i++) {
+        const rx = (i * 97 + nowMs * 0.2) % w, ry = (i * 53 + nowMs * 0.65) % h;
+        c3.beginPath(); c3.moveTo(rx, ry); c3.lineTo(rx - 3, ry + 14); c3.stroke();
+      }
+    }
+  }
+
+  canvas3d.addEventListener("mousedown", e => {
+    state.globe.dragging = true; state.globe.lastX = e.clientX; state.globe.lastY = e.clientY;
+    state.truck3d.dragging = true; state.truck3d.lastX = e.clientX;
+  });
+  window.addEventListener("mousemove", e => {
+    if (state.mode3d === "globe" && state.globe.dragging) {
+      state.globe.rotLon += (e.clientX - state.globe.lastX) * 0.45;
+      state.globe.rotLat = Math.max(-65, Math.min(65, state.globe.rotLat + (e.clientY - state.globe.lastY) * 0.35));
+      state.globe.lastX = e.clientX; state.globe.lastY = e.clientY;
+    } else if (state.mode3d === "truck" && state.truck3d.dragging) {
+      state.truck3d.yaw += (e.clientX - state.truck3d.lastX) * 0.01; state.truck3d.lastX = e.clientX;
+    }
+  });
+  window.addEventListener("mouseup", () => { state.globe.dragging = false; state.truck3d.dragging = false; });
+  canvas3d.addEventListener("touchstart", e => {
+    const t = e.touches[0];
+    state.globe.dragging = true; state.globe.lastX = t.clientX; state.globe.lastY = t.clientY;
+    state.truck3d.dragging = true; state.truck3d.lastX = t.clientX;
+  }, { passive: true });
+  canvas3d.addEventListener("touchmove", e => {
+    const t = e.touches[0];
+    if (state.mode3d === "globe" && state.globe.dragging) {
+      state.globe.rotLon += (t.clientX - state.globe.lastX) * 0.5;
+      state.globe.rotLat = Math.max(-65, Math.min(65, state.globe.rotLat + (t.clientY - state.globe.lastY) * 0.35));
+      state.globe.lastX = t.clientX; state.globe.lastY = t.clientY;
+    } else if (state.mode3d === "truck" && state.truck3d.dragging) {
+      state.truck3d.yaw += (t.clientX - state.truck3d.lastX) * 0.012; state.truck3d.lastX = t.clientX;
+    }
+  }, { passive: true });
+  canvas3d.addEventListener("touchend", () => { state.globe.dragging = false; state.truck3d.dragging = false; });
+
+  function drawQRCode() {
+    const qCanvas = document.getElementById("qrCanvas");
+    const ctx = qCanvas.getContext("2d");
+    const size = 210, cells = 21, cell = size / cells;
+    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, size, size); ctx.fillStyle = "#051F26";
+    function finder(ox, oy) {
+      ctx.fillRect(ox*cell, oy*cell, 7*cell, 7*cell);
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect((ox+1)*cell, (oy+1)*cell, 5*cell, 5*cell);
+      ctx.fillStyle = "#051F26"; ctx.fillRect((ox+2)*cell, (oy+2)*cell, 3*cell, 3*cell);
+    }
+    finder(0,0); finder(14,0); finder(0,14);
+    let seed = 137;
+    const s = state.downloadUrls.apk || window.location.href || "TruckersTR-World";
+    for (let i = 0; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) % 99991;
+    for (let r = 0; r < cells; r++) {
+      for (let c = 0; c < cells; c++) {
+        if ((r < 8 && c < 8) || (r < 8 && c > 12) || (r > 12 && c < 8)) continue;
+        seed = (seed * 16807) % 2147483647;
+        if (seed % 2 === 0) ctx.fillRect(c*cell, r*cell, cell, cell);
+      }
+    }
+  }
+
+  function openModal(id) { closeModals(); const el = document.getElementById(id); if (el) el.classList.add("open"); }
+  function closeModals() { document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open")); }
+
+  let prevTourSeg = -1;
+  function updateSimulation(dt) {
+    const r = getActiveRoute();
+    if (state.tourRunning) state.tourProgress = (state.tourProgress + dt * 0.0042 * state.tourSpeedMult) % 1;
+    const tourPos = getTourPosition(r, state.tourProgress);
+    const mainDriver = state.drivers[0];
+    mainDriver.lon = tourPos.lon; mainDriver.lat = tourPos.lat;
+    mainDriver.fromId = tourPos.from.id; mainDriver.toId = tourPos.to.id;
+    mainDriver.continent = tourPos.from.continent;
+
+    if (prevTourSeg !== -1 && prevTourSeg !== tourPos.segIdx) {
+      pushFeed(`[${mainDriver.vtc}] ${mainDriver.name}, ${tourPos.from.name} durağına ulaştı → ${tourPos.to.name}`);
+    }
+    prevTourSeg = tourPos.segIdx;
+
+    state.drivers.forEach((d, idx) => {
+      if (d.isMainTour) return;
+      d.t += dt * (0.015 + (idx % 5) * 0.004);
+      if (d.t >= 1) {
+        d.t = 0;
+        const arrivedId = d.toId;
+        const nextEdges = GLOBAL_CORRIDORS.filter(p => p[0] === arrivedId || p[1] === arrivedId);
+        const pick = nextEdges[Math.floor(Math.random() * nextEdges.length)] || GLOBAL_CORRIDORS[0];
+        d.fromId = arrivedId;
+        d.toId = pick[0] === arrivedId ? pick[1] : pick[0];
+        d.continent = CITY_MAP[d.fromId]?.continent || "Avrupa";
+      }
+      const a = CITY_MAP[d.fromId], b = CITY_MAP[d.toId];
+      if (a && b) { const pt = interpLonLat(a, b, d.t); d.lon = pt.lon; d.lat = pt.lat; }
+    });
+  }
+
+  document.addEventListener("click", e => {
+    if (e.target.classList.contains("modal-backdrop")) { closeModals(); return; }
+    const tabEl = e.target.closest("[data-tab]");
+    if (tabEl) { switchTab(tabEl.dataset.tab); return; }
+    const actEl = e.target.closest("[data-action]");
+    if (!actEl) return;
+    const act = actEl.dataset.action;
+
+    if (act === "close-modals") { closeModals(); return; }
+    if (act === "open-auth") { openModal("modalAuth"); return; }
+    if (act === "open-convoy-modal") { openModal("modalConvoy"); return; }
+    if (act === "open-qr") { drawQRCode(); openModal("modalQR"); return; }
+    if (act === "mobile-harita") { switchTab("map"); applyModeCamera(state.mode === "world" ? "ets2" : "world"); return; }
+    if (act === "focus-world-tour") { switchTab("map"); applyModeCamera("world"); state.followTour = true; updateTourUI(); showToast("Dünya Turu canlı kamerası odaklandı"); return; }
+    if (act === "toggle-world-tour") { state.tourRunning = !state.tourRunning; updateTourUI(); vibrateSafe(); return; }
+    if (act === "toggle-follow-tour") { state.followTour = !state.followTour; if (state.followTour && state.mapCam.zoom < 1.8) state.mapCam.zoom = 1.9; updateTourUI(); vibrateSafe(); return; }
+    if (act === "tour-speed") { state.tourSpeedMult = Number(actEl.dataset.speed) || 1; document.querySelectorAll("#speedChips .chip").forEach(c => c.classList.toggle("active", Number(c.dataset.speed) === state.tourSpeedMult)); updateTourUI(); return; }
+    if (act === "open-3d-globe") { switchTab("view3d"); set3dMode("globe"); return; }
+    if (act === "set-3d-mode") { set3dMode(actEl.dataset.mode); return; }
+    if (act === "toggle-globe-spin") { state.globe.autoSpin = !state.globe.autoSpin; document.getElementById("btnGlobeAuto").textContent = "Otomatik Dönüş: " + (state.globe.autoSpin ? "Açık" : "Kapalı"); return; }
+    if (act === "globe-focus-tour") { const pos = getTourPosition(getActiveRoute(), state.tourProgress); state.globe.autoSpin = false; state.globe.rotLon = -pos.lon; state.globe.rotLat = pos.lat * 0.7; document.getElementById("btnGlobeAuto").textContent = "Otomatik Dönüş: Kapalı"; return; }
+    if (act === "globe-focus-tr") { state.globe.autoSpin = false; state.globe.rotLon = -29; state.globe.rotLat = 34; document.getElementById("btnGlobeAuto").textContent = "Otomatik Dönüş: Kapalı"; return; }
+    if (act === "globe-zoom-in") { state.globe.zoom = Math.min(1.65, state.globe.zoom * 1.15); return; }
+    if (act === "globe-zoom-out") { state.globe.zoom = Math.max(0.75, state.globe.zoom * 0.87); return; }
+    if (act === "open-new-route-modal") { populateNewRouteModalSelects(); openModal("modalNewRoute"); return; }
+
+    if (act === "save-new-world-route") {
+      const name = (document.getElementById("nrName").value || "").trim();
+      const s = document.getElementById("nrStart").value, v1 = document.getElementById("nrVia1").value, v2 = document.getElementById("nrVia2").value, en = document.getElementById("nrEnd").value;
+      const stops = [s];
+      if (v1 && v1 !== stops[stops.length - 1]) stops.push(v1);
+      if (v2 && v2 !== stops[stops.length - 1]) stops.push(v2);
+      if (en && en !== stops[stops.length - 1]) stops.push(en);
+      if (stops.length < 2) { showToast("En az 2 farklı şehir seçmelisin."); return; }
+      if (document.getElementById("nrLoop").checked && stops[stops.length - 1] !== s) stops.push(s);
+      const newRoute = { id: "wr-" + Date.now(), name: name || `${CITY_MAP[s].name} → ${CITY_MAP[en].name} Dünya Rotası`, stops };
+      state.savedRoutes.unshift(newRoute);
+      localStorage.setItem("ttr_world_routes_v1", JSON.stringify(state.savedRoutes));
+      state.activeRouteId = newRoute.id; state.tourProgress = 0; state.tourRunning = true;
+      document.getElementById("nrName").value = "";
+      closeModals(); switchTab("map"); switchSidePanel("routes"); renderSavedRoutes(); updateTourUI();
+      showToast(`"${newRoute.name}" aktif Dünya Turu olarak başlatıldı!`);
+      return;
+    }
+
+    if (act === "activate-world-route") { state.activeRouteId = actEl.dataset.id; state.tourProgress = 0; state.tourRunning = true; renderSavedRoutes(); updateTourUI(); showToast("Yeni Dünya Turu başlatıldı!"); return; }
+    if (act === "delete-world-route") { const delId = actEl.dataset.id; state.savedRoutes = state.savedRoutes.filter(r => r.id !== delId); localStorage.setItem("ttr_world_routes_v1", JSON.stringify(state.savedRoutes)); if (state.activeRouteId === delId) state.activeRouteId = state.savedRoutes[0].id; renderSavedRoutes(); updateTourUI(); showToast("Rota silindi."); return; }
+    if (act === "switch-side") { switchSidePanel(actEl.dataset.side); return; }
+    if (act === "map-zoom-in") { state.mapCam.zoom = Math.min(5, state.mapCam.zoom * 1.25); return; }
+    if (act === "map-zoom-out") { state.mapCam.zoom = Math.max(0.85, state.mapCam.zoom * 0.8); return; }
+    if (act === "map-reset") { state.followTour = false; state.mapCam.zoom = 1.05; state.mapCam.x = 0; state.mapCam.y = 0; updateTourUI(); return; }
+    if (act === "select-driver") { state.selectedDriverId = Number(actEl.dataset.id); renderMapDriverList(); renderSelectedDriverCard(); return; }
+    if (act === "focus-selected-driver") { const d = getSelectedDriver(); state.followTour = d.isMainTour; state.mapCam.zoom = Math.max(state.mapCam.zoom, 2.1); centerMapOnLonLat(d.lon, d.lat); updateTourUI(); return; }
+    if (act === "watch-selected-3d") { switchTab("view3d"); set3dMode("truck"); return; }
+    if (act === "locate-driver") { state.selectedDriverId = Number(actEl.dataset.id); const d = getSelectedDriver(); switchTab("map"); state.mapCam.zoom = 2.2; centerMapOnLonLat(d.lon, d.lat); renderMapDriverList(); renderSelectedDriverCard(); return; }
+    if (act === "watch-driver-3d") { state.selectedDriverId = Number(actEl.dataset.id); switchTab("view3d"); set3dMode("truck"); return; }
+    if (act === "cam3d") { state.truck3d.camMode = actEl.dataset.cam; return; }
+    if (act === "tod3d") { state.truck3d.tod = actEl.dataset.tod; return; }
+    if (act === "toggle-lights") { state.truck3d.lights = !state.truck3d.lights; document.getElementById("btnLights3d").textContent = "Farlar: " + (state.truck3d.lights ? "Açık" : "Kapalı"); return; }
+    if (act === "toggle-beacon") { state.truck3d.beacon = !state.truck3d.beacon; return; }
+    if (act === "toggle-rain") { state.truck3d.rain = !state.truck3d.rain; document.getElementById("btnRain3d").textContent = "Yağmur: " + (state.truck3d.rain ? "Açık" : "Kapalı"); return; }
+    if (act === "next-driver-3d") { const idx = state.drivers.findIndex(x => x.id === state.selectedDriverId); state.selectedDriverId = state.drivers[(idx + 1) % state.drivers.length].id; update3dHud(); renderSelectedDriverCard(); return; }
+    if (act === "server-join") { switchTab("map"); showToast(`${actEl.dataset.name} haritası açıldı`); return; }
+    if (act === "toggle-convoy") { const c = state.convoys.find(x => x.id === Number(actEl.dataset.id)); if (!c) return; c.joined = !c.joined; c.count += c.joined ? 1 : -1; renderConvoys(); showToast(c.joined ? "Konvoya katıldın!" : "Konvoydan ayrıldın."); return; }
+    if (act === "open-convoy-route") { state.activeRouteId = actEl.dataset.routeId; state.tourProgress = 0; state.tourRunning = true; switchTab("map"); applyModeCamera("world"); renderSavedRoutes(); updateTourUI(); return; }
+
+    if (act === "create-convoy") {
+      const title = (document.getElementById("convTitle").value || "").trim(), route = (document.getElementById("convRoute").value || "").trim(), time = (document.getElementById("convTime").value || "").trim(), server = document.getElementById("convServer").value;
+      if (!title || !route) { showToast("Konvoy adı ve rota zorunlu."); return; }
+      state.convoys.unshift({ id: Date.now(), title, route, time: time || "Bu Akşam 21:30", server, count: 1, joined: true });
+      document.getElementById("convTitle").value = ""; document.getElementById("convRoute").value = ""; document.getElementById("convTime").value = "";
+      closeModals(); renderConvoys(); showToast("Yeni konvoy yayınlandı!"); return;
+    }
+
+    if (act === "do-steam-demo") {
+      const nick = (document.getElementById("authNickInput").value || "Kaptan_TR").trim();
+      state.user = { name: nick }; localStorage.setItem("ttr_user", JSON.stringify(state.user));
+      state.drivers[0].name = nick; updateHeaderAuth(); renderMapDriverList(); renderSelectedDriverCard(); closeModals(); showToast(`Hoş geldin, ${nick}!`); return;
+    }
+    if (act === "do-logout") { state.user = null; localStorage.removeItem("ttr_user"); updateHeaderAuth(); closeModals(); showToast("Oturum kapatıldı."); return; }
+    if (act === "download-file") { const u = actEl.dataset.platform === "windows" ? state.downloadUrls.win : state.downloadUrls.apk; if (u && u.startsWith("http")) window.open(u, "_blank"); else showToast("İndirme URL'sini alttaki kutuya girip kaydedebilirsin."); return; }
+    if (act === "copy-sha") { const sha = actEl.dataset.platform === "windows" ? "9c4e7a2b-truckerstr-world-win-v110" : "7f2d1b8e-truckerstr-world-apk-v110"; if (navigator.clipboard) navigator.clipboard.writeText(sha).then(() => showToast("SHA-256 kopyalandı.")); return; }
+    if (act === "save-download-urls") { state.downloadUrls.win = document.getElementById("cfgWinUrl").value.trim(); state.downloadUrls.apk = document.getElementById("cfgApkUrl").value.trim(); localStorage.setItem("ttr_dl_urls", JSON.stringify(state.downloadUrls)); showToast("İndirme bağlantıları kaydedildi."); return; }
+
+    if (act === "save-settings") {
+      state.settings = {
+        username: document.getElementById("setUsername").value.trim() || "Kaptan_TR",
+        vtc: document.getElementById("setVtc").value.trim() || "TR",
+        keepScreen: document.getElementById("setKeepScreen").checked,
+        vibrate: document.getElementById("setVibrate").checked
+      };
+      localStorage.setItem("ttr_settings_w", JSON.stringify(state.settings));
+      state.drivers[0].name = state.settings.username; state.drivers[0].vtc = state.settings.vtc;
+      renderMapDriverList(); renderSelectedDriverCard(); showToast("Ayarlar kaydedildi."); return;
+    }
+  });
+
+  document.getElementById("modeSelect").addEventListener("change", e => applyModeCamera(e.target.value));
+  document.getElementById("driverSearchInput").addEventListener("input", renderMapDriverList);
+  document.getElementById("playerContinentSelect").addEventListener("change", renderPlayersTable);
+  document.getElementById("playerTableSearch").addEventListener("input", renderPlayersTable);
+
+  let lastTs = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    updateSimulation(dt);
+    if (state.tab === "map") drawWorldMap(now);
+    if (state.tab === "view3d") {
+      if (state.mode3d === "globe") draw3DGlobe(dt, now);
+      else draw3DTruckScene(dt, now);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  setInterval(() => {
+    state.globalActiveCount = Math.max(12500, state.globalActiveCount + Math.floor(Math.random() * 41) - 20);
+    document.getElementById("globalActiveCount").textContent = state.globalActiveCount.toLocaleString("tr-TR");
+    const convCount = 1420 + Math.floor(Math.random() * 19) - 9;
+    document.getElementById("metricConvoyCount").textContent = `${convCount.toLocaleString("tr-TR")} Tır`;
+    updateTourUI();
+    renderSelectedDriverCard();
+    if (state.tab === "view3d") update3dHud();
+  }, 1500);
+
+  window.addEventListener("resize", () => { resizeWorldCanvas(); resize3dCanvas(); });
+
+  document.getElementById("setUsername").value = state.settings.username;
+  document.getElementById("setVtc").value = state.settings.vtc;
+  document.getElementById("setKeepScreen").checked = Boolean(state.settings.keepScreen);
+  document.getElementById("setVibrate").checked = state.settings.vibrate !== false;
+  document.getElementById("cfgWinUrl").value = state.downloadUrls.win || "";
+  document.getElementById("cfgApkUrl").value = state.downloadUrls.apk || "";
+
+  pushFeed("TruckersTR MP Dünya Turu sunucusuna bağlanıldı (6 Kıta, 24 Şehir).");
+  pushFeed("[TR] Kaptan_TR, İstanbul başlangıç noktasından Dünya Turuna çıktı.");
+  updateHeaderAuth();
+  renderMapDriverList();
+  renderSelectedDriverCard();
+  renderSavedRoutes();
+  renderServers();
+  renderConvoys();
+  resizeWorldCanvas();
+  updateTourUI();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
